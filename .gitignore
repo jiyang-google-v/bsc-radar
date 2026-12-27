@@ -1,7 +1,0 @@
-__pycache__/
-*.pyc
-/index.html
-/report.md
-/snapshot.json
-/previous.json
-.env
