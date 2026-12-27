@@ -13,11 +13,15 @@
 .asset b{max-width:25vw}.title small{font-size:12px}
 .card b{font-size:19px}.row.head{grid-template-columns:1.45fr 1fr 1fr}
 select{max-width:46%}header div{gap:4px}header button{font-size:13px}header strong{font-size:16px}
-}</style>
+}details{border:1px solid var(--edge);border-radius:12px;padding:13px 16px;background:#121821;margin-bottom:14px}summary{cursor:pointer;font-size:14px;color:var(--gold)}.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.fields input{width:100%;cursor:text;margin-top:4px}.fields label,.story{font-size:14px;line-height:1.7}.media{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px}.media a{overflow-wrap:anywhere;max-width:100%;color:var(--gold)}.peak{grid-column:1/-1;display:flex;justify-content:space-between;flex-wrap:wrap;gap:5px;font-size:13px;color:#a9b6c5;border-top:1px dashed #29323f;padding-top:8px}.peak strong{color:#e5eaf3}.peak i{margin-left:auto}dialog{max-height:88dvh}.row>.peak{display:flex!important;text-align:left}.row .asset b{max-width:24vw} @media(min-width:701px){.row .asset b{max-width:110px}.fields{grid-template-columns:repeat(4,1fr)}}
+</style>
 <header><div><svg style="width:34px" viewBox="0 0 40 40" fill="none" stroke="#ffcf55" stroke-width="2"><circle cx="20" cy="20" r="17"/><circle cx="20" cy="20" r="10"/><path fill="#ffcf5540" d="M20 20L20 3A17 17 0 0 1 37 20Z"/><circle cx="13" cy="25" r="2" fill="#ffcf55"/><path d="M20 20L34 9"/></svg><strong>BSC <i>Radar</i></strong><span class="badge">BNB Chain</span><button class="push" id="rules">筛选条件</button><button class="primary" id="load">导入快照</button><input type=file hidden multiple id="file" accept=".json"></div></header>
 <main><div class="flex title"><div><h1>热门观察</h1><div class="muted" id="stamp"></div></div><button class="push" id="currency">¥ CNY</button></div>
 <div class="cards" id="stats"></div>
-<nav><button data-f="0">全部</button><button data-f="1">严格版</button><button data-f="2">新入榜</button><button data-f="3">★ 自选</button><input class="push" id="search" placeholder="搜索名称 / 合约" type=search><select id="sort" aria-label="排序"><option value="marketCap">市值降序</option><option value="percentChange5m">5m 涨幅</option><option value="percentChange24h">24h 涨幅</option><option value="net">5m 净买入</option><option value="liquidity">流动性</option><option value="holdersTop10Percent">前十占比降序</option></select></nav>
+<details><summary>历史最高价与回撤筛选　<span id="hits"></span></summary>
+<div class="fields"><label>最低 ATH（美元）<input id="lo" type="number" min="0" step="any" placeholder="不限"></label><label>最高 ATH（美元）<input id="hi" type="number" min="0" step="any" placeholder="不限"></label><label>最小回撤（%）<input id="dl" type="number" min="0" max="100" step="any" placeholder="0"></label><label>最大回撤（%）<input id="dh" type="number" min="0" max="100" step="any" placeholder="100"></label></div>
+<div class="flex" style="flex-wrap:wrap"><button id="near">距高点 ≤ 20%</button><button id="mid">回撤 30–60%</button><button id="reset">清空区间</button></div>
+<p class="muted">ATH 以币安数据源自上线以来的 K 线最高价估算。回撤 40% 表示现价为高点的 60%。价格输入始终使用美元，启用区间时排除历史不全的币。仅过滤当前榜单，顶部统计仍为全榜。</p></details><nav><button data-f="0">全部</button><button data-f="1">严格版</button><button data-f="2">新入榜</button><button data-f="3">★ 自选</button><input class="push" id="search" placeholder="搜索名称 / 合约" type=search><select id="sort" aria-label="排序"><option value="marketCap">市值降序</option><option value="percentChange5m">5m 涨幅</option><option value="percentChange24h">24h 涨幅</option><option value="net">5m 净买入</option><option value="liquidity">流动性</option><option value="holdersTop10Percent">前十占比降序</option><option value="high">历史最高价降序</option><option value="dd">回撤从大到小</option><option value="nearHigh">最接近高点</option></select></nav>
 <section><div class="row head"><span>代币 / 币龄</span><span>市值</span><span>5m / 24h</span><span>24h 走势</span><span>5m 净买入</span><span>24h 成交额</span><span>流动性</span><span>持有人 / 前十</span></div><div id="list"></div></section>
 <footer>点击代币查看资金、筹码与合约。星标仅存本机，列表仅含所选快照的入榜币。<br>数据来自 Binance Web3 热门榜 · 24h。快照不会自动变成实时行情，未独立核实外盘迁移。</footer></main>
 <dialog id="modal"><button style="float:right" onclick="this.parentNode.close()">关闭</button><div id="body"></div></dialog>
@@ -27,7 +31,7 @@ let frames=/*DATA*/,fx=6.68,filter=0,stars=new Set(),data,prev,all
 try{stars=new Set(JSON.parse(localStorage.getItem('bsc-stars')||'[]'))}catch{}
 const num=x=>x!=null&&x!==''&&Number.isFinite(+x),money=x=>!num(x)?'—':(fx===1?'$':'¥')+Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:2}).format(x*fx),pct=x=>num(x)?(x>0?'+':'')+(+x).toFixed(2)+'%':'—',tone=x=>x>0?'up':x<0?'down':'',date=t=>new Date(t*1000).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})
 function valid(d){return d.query.chainId==='56'&&d.query.rankType===10&&d.query.period===50&&num(d.timestamp)&&Array.isArray(d.rows)&&d.tokens.every(t=>/^0x[a-f0-9]{40}$/i.test(t.contractAddress)&&typeof t.symbol==='string'&&t.chainId==='56')}
-function parse(d){let m=new Map(d.rows.map(r=>[r.address.toLowerCase(),r]));return d.tokens.map(t=>{let a=t.contractAddress.toLowerCase(),r=m.get(a);return {...t,a,r,net:num(t.volume5mBuy)&&num(t.volume5mSell)?t.volume5mBuy-t.volume5mSell:null}}).filter(t=>['严格','仅单链接'].includes(t.r?.result))}
+function parse(d){let m=new Map(d.rows.map(r=>[r.address.toLowerCase(),r]));return d.tokens.map(t=>{let a=t.contractAddress.toLowerCase(),r=m.get(a);let high=t.athFull===true&&+t.ath>0?+t.ath:null,dd=high&&num(t.price)?100*(1-t.price/high):null;return {...t,a,r,high,dd,nearHigh:dd==null?null:-dd,net:num(t.volume5mBuy)&&num(t.volume5mSell)?t.volume5mBuy-t.volume5mSell:null}}).filter(t=>['严格','仅单链接'].includes(t.r?.result))}
 function spark(t){
 let p=[];try{p=Object.entries(JSON.parse(t.chart24h).p).filter(([k,v])=>+k<=data.timestamp*1000&&+v>0).map(x=>+x[1])}catch{}
 if(p.length<2)return '—'
@@ -38,18 +42,44 @@ frames.sort((a,b)=>a.timestamp-b.timestamp);data=frames.at(-1);prev=new Map(fram
 all=parse(data);all.forEach(t=>t.fresh=frames.length>1&&!prev.has(t.a))
 $('stamp').textContent='快照 · '+date(data.timestamp)+' 北京时间'
 draw()}
+function price(x){return num(x)?(fx===1?'$':'¥')+Number((x*fx).toPrecision(6)).toLocaleString('en-US',{maximumSignificantDigits:6}):'—'}
+const ids=['lo','hi','dl','dh']
+function ranges(){
+ let v=ids.map((id,i)=>$(id).value===''?[0,Infinity,0,100][i]:+$(id).value)
+ let bad=ids.some(id=>!$(id).validity.valid)||v[0]>v[1]||v[2]>v[3]
+ let active=ids.some(id=>$(id).value!=='')
+ return {bad,active,ok:t=>!bad&&(!active||(t.high!=null&&t.dd!=null&&t.high>=v[0]&&t.high<=v[1]&&t.dd+1e-9>=v[2]&&t.dd<=v[3]+1e-9))}
+}
+function setRange(v){ids.forEach((id,i)=>$(id).value=v[i]);draw()}
+ids.forEach(id=>$(id).oninput=draw)
+$('near').onclick=()=>setRange(['','',0,20])
+$('mid').onclick=()=>setRange(['','',30,60])
+$('reset').onclick=()=>setRange(['','','',''])
+function sources(t){
+ let html=''
+ for(const x of t.links||[]){
+ try{const u=new URL(x.link)
+ if(u.protocol!=='https:'||u.username||u.password)continue
+ let host=u.hostname.toLowerCase(),label=/^(www\.)?(twitter|x)\.com$/.test(host)?'X':host==='t.me'?'Telegram':'网站'
+ html+='<a target="_blank" rel="noopener noreferrer" href="'+esc(u.href).replaceAll('"','&quot;')+'">'+label+' · '+esc(host)+'</a>'}catch{}
+ }
+ return '<h3>代币叙事</h3><div class="story">'+esc(t.narrative||'暂未获取到叙事')+'</div><small>来源为币安 AI 摘要，内容未经独立核实。</small><h3>媒体与项目链接</h3><div class="media">'+(html||'暂无可用 HTTPS 链接')+'</div><small>来自代币资料，链接归属未经验证。请勿提供助记词或签署未知授权。</small>'
+}
 function draw(){
 let strict=all.filter(t=>t.r.links>1),fresh=all.filter(t=>t.fresh),up=all.filter(t=>+t.percentChange5m>0),best=[...all].filter(t=>num(t.net)).sort((a,b)=>b.net-a.net)[0],risk=all.filter(t=>+t.holdersTop10Percent>=40)
 $('stats').innerHTML=[['本轮入榜',all.length+' 枚','严格版 '+strict.length+' 枚','gold'],['较上轮新增',frames.length>1?fresh.length+' 枚':'—',frames.length>1?'间隔 '+Math.round((data.timestamp-frames.at(-2).timestamp)/60)+' 分钟':'待第二轮',''],['5m 上涨',up.length+' / '+all.length,'下跌 '+all.filter(t=>+t.percentChange5m<0).length+' 枚','up'],['5m 净买入最高',money(best?.net),esc(best?.symbol||'—'),tone(best?.net)]].map(([k,v,s,c],i)=>'<div class="card"><span class="muted">'+k+'</span><b class="'+c+'">'+v+'</b><small>'+s+'</small>'+(i===3&&best?spark(best):'')+'</div>').join('')
 document.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('on',+b.dataset.f===filter))
 let k=$('sort').value,q=$('search').value.trim().toLowerCase()
-let a=all.filter(t=>[true,t.r.links>1,t.fresh,stars.has(t.a)][filter]&&(t.symbol.toLowerCase().includes(q)||t.a.includes(q))).sort((x,y)=>(y[k]??-Infinity)-(x[k]??-Infinity))
-$('list').innerHTML=a.map(t=>`<div class="row" tabindex="0" data-a="${t.a}"><div class="asset"><button aria-label="自选" class="star ${stars.has(t.a)?'gold':''}">${stars.has(t.a)?'★':'☆'}</button><span class="coin" style="background:hsl(${parseInt(t.a.slice(2,6),16)%360} 32% 28%)">${esc([...t.symbol][0])}</span><div><b>${esc(t.symbol)}</b><small>${Math.floor(t.r.age/60)}h ${(+t.r.age)%60}m ${t.fresh?'<i>新</i>':''}</small></div></div><div>${money(t.marketCap)}<small>${t.r.links>1?'严格':'单链接'}</small></div><div class="${tone(t.percentChange5m)}">${pct(t.percentChange5m)}<small class="${tone(t.percentChange24h)}">${pct(t.percentChange24h)}</small></div><div>${spark(t)}</div><div class="${tone(t.net)}">${money(t.net)}</div><div>${money(t.volume24h)}</div><div>${money(t.liquidity)}</div><div>${+t.holders}<small class="${t.holdersTop10Percent>=40?'gold':''}">${(+t.holdersTop10Percent).toFixed(1)}%</small></div></div>`).join('')||'<div class="empty">当前条件下没有代币</div>'
+let range=ranges();let a=all.filter(t=>range.ok(t)&&[true,t.r.links>1,t.fresh,stars.has(t.a)][filter]&&(t.symbol.toLowerCase().includes(q)||t.a.includes(q))).sort((x,y)=>(y[k]??-Infinity)-(x[k]??-Infinity))
+$('hits').textContent=range.bad?'请检查上下限':(range.active?'已启用 · ':'')+a.length+' / '+all.length+' 枚'
+$('list').innerHTML=a.map(t=>`<div class="row" tabindex="0" data-a="${t.a}"><div class="asset"><button aria-label="自选" class="star ${stars.has(t.a)?'gold':''}">${stars.has(t.a)?'★':'☆'}</button><span class="coin" style="background:hsl(${parseInt(t.a.slice(2,6),16)%360} 32% 28%)">${esc([...t.symbol][0])}</span><div><b>${esc(t.symbol)}</b><small>${Math.floor(t.r.age/60)}h ${(+t.r.age)%60}m ${t.fresh?'<i>新</i>':''}</small></div></div><div>${money(t.marketCap)}<small>${t.r.links>1?'严格':'单链接'}</small></div><div class="${tone(t.percentChange5m)}">${pct(t.percentChange5m)}<small class="${tone(t.percentChange24h)}">${pct(t.percentChange24h)}</small></div><div>${spark(t)}</div><div class="${tone(t.net)}">${money(t.net)}</div><div>${money(t.volume24h)}</div><div>${money(t.liquidity)}</div><div>${+t.holders}<small class="${t.holdersTop10Percent>=40?'gold':''}">${(+t.holdersTop10Percent).toFixed(1)}%</small></div><div class="peak"><span>ATH <strong>${price(t.high)}</strong></span><span>${t.dd==null?'历史不全':'回撤 '+t.dd.toFixed(1)+'%'}</span><i>…${t.a.slice(-6)}</i></div></div>`).join('')||'<div class="empty">当前条件下没有代币</div>'
 }
-function show(title,html){$('body').innerHTML='<h2>'+esc(title)+'</h2>'+html;$('modal').showModal()}
+function show(title,html){$('body').innerHTML='<h2>'+esc(title)+'</h2>'+html;$('modal').showModal();$('modal').scrollTop=0}
 function detail(t){
 let old=prev.get(t.a),diff=(k,fn)=>old&&num(t[k])&&num(old[k])?fn(t[k]-old[k]):'—'
-show(t.symbol,`<div class="muted">24h 价格走势 · 可用采样点</div>${spark(t)}
+show(t.symbol,`<div class="detail"><div><small>历史最高价 · ATH</small><i>${price(t.high)}</i></div><div><small>距高点回撤</small>${t.dd==null?'—':t.dd.toFixed(2)+'%'}</div></div>
+<small>${t.high?'最高价所在'+(t.athStep===3600000?'小时':'日')+'线起点 · '+date(t.athTime/1000)+' 北京时间':'历史覆盖不足，暂不计算 ATH'} </small>
+${sources(t)}<br><div class="muted">24h 价格走势 · 可用采样点</div>${spark(t)}
 <div class="detail">${[['当前价格',(fx===1?'$':'¥')+(t.price*fx).toPrecision(6)],['市值变化 · 较上轮',diff('marketCap',money)],['5m 买入 / 卖出',money(t.volume5mBuy)+' / '+money(t.volume5mSell)],['5m 净买入',money(t.net)],['5m 成交额 / 前55分钟均值',+t.volume1h>+t.volume5m?(11*t.volume5m/(t.volume1h-t.volume5m)).toFixed(2)+' 倍':'—'],['1h 涨跌',pct(t.percentChange1h)],['流动性',money(t.liquidity)],['流动性变化 · 较上轮',diff('liquidity',money)],['持币地址 / 变化',+t.holders+' / '+diff('holders',Number)],['前十持仓',(+t.holdersTop10Percent).toFixed(2)+'%'],['币安持有者近似值',+t.kycHolders],['链接数（含网站）',+t.r.links],['24h 成交额',money(t.volume24h)],['24h 交易笔数',+t.count24h]].map(([k,v])=>'<div><small>'+k+'</small>'+v+'</div>').join('')}</div>
 <p class="muted">${t.a}</p><div class="flex"><button id="copy">复制合约</button><a target="_blank" rel="noopener" href="https://bscscan.com/token/${t.a}">BscScan</a><a target="_blank" rel="noopener" href="https://dexscreener.com/bsc/${t.a}">K 线</a></div><p class="muted">净买入为买卖成交额之差。放量倍数以此前 55 分钟每 5 分钟平均成交额为基准。通过筛选不代表合约安全。</p>`)
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(t.a);$('copy').textContent='已复制'}catch{$('copy').textContent='请长按地址'}}}
