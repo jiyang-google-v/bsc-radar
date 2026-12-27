@@ -31,6 +31,7 @@ jobs:
           fi
           python3 feed.py
           python3 online.py
+          python3 mobile.py
           cp snapshot.json previous.json
       - uses: actions/upload-artifact@v4
         with:
@@ -51,6 +52,7 @@ jobs:
             parent=(-p "$(git rev-parse FETCH_HEAD)")
           fi
           blob=$(git hash-object -w latest.json)
-          tree=$(printf '100644 blob %s\tlatest.json\n' "$blob" | git mktree)
+          mobile=$(git hash-object -w mobile.md)
+          tree=$(printf '100644 blob %s\tREADME.md\n100644 blob %s\tlatest.json\n' "$mobile" "$blob" | git mktree)
           commit=$(git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit-tree "$tree" "${parent[@]}" -m "Update BSC snapshot $GITHUB_RUN_ID")
           git push origin "$commit:$ref"

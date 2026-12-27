@@ -1,3 +1,5 @@
+[打开手机行情榜](https://github.com/jiyang-google-v/bsc-radar/blob/radar-data/README.md)
+
 # BSC 热门榜只读扫描
 本项目公开运行，推送到 main 会触发首轮扫描。在 Actions → BSC Radar → Run workflow 手动首跑，打开 Summary 查看报告，Artifacts 下载原始数据（保存两天）。每小时第 02、07、12 … 57 分钟触发，可能延迟。无需密钥，无交易和推送。先在本地运行也可以，在项目目录执行 python3 test.py 和 python3 radar.py（Python 3.11+、curl）。接口错误会导致任务失败，不能当成零结果。
 
