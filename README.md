@@ -1,7 +1,7 @@
 # BSC Radar · 热门榜
 [打开交互网页](https://jiyang-google-v.github.io/bsc-radar/) · 历史单小时成交额 ≥ 25 万美元（含当前小时）
 
-**12月27日 17:07:59** 北京时间 · 手动刷新查看新一轮
+**12月27日 17:16:51** 北京时间 · 手动刷新查看新一轮
 
 入榜 **2**　严格 **1**　新增 **0**
 
@@ -9,27 +9,27 @@
 
 |代币|市值|5分涨跌|5分净买入|
 |:--|--:|--:|--:|
-|[Pyon](https://dexscreener.com/bsc/0x016f53148eb06a031c772b176ad453f8cc497777)|5.74万|+17.4%|3,155|
-|⭐[MEMOZ](https://dexscreener.com/bsc/0x03951dd60cbe6e19658fd86a9edc8c3c0d137777)|4.13万|-4.6%|-943|
+|[Pyon](https://dexscreener.com/bsc/0x016f53148eb06a031c772b176ad453f8cc497777)|6.22万|+3.2%|1,100|
+|⭐[MEMOZ](https://dexscreener.com/bsc/0x03951dd60cbe6e19658fd86a9edc8c3c0d137777)|3.45万|-15.7%|-1,881|
 
 ## 持仓与流动性
 点击名称看 K 线，展开下方条目核对合约。
 
-<details><summary>Pyon · 24h -56.1% · 31小时</summary>
+<details><summary>Pyon · 24h -49.3% · 32小时</summary>
 
-流动性 **5.95万** · 24h 成交 **55.37万**
+流动性 **6.20万** · 24h 成交 **54.93万**
 
-持币地址 **220** · 前十持仓 **23.7%** · 链接 **1**
+持币地址 **220** · 前十持仓 **24.2%** · 链接 **1**
 
 [核对合约 0x016f53…497777](https://bscscan.com/token/0x016f53148eb06a031c772b176ad453f8cc497777)
 
 </details>
 
-<details><summary>MEMOZ · 24h -83.6% · 20小时</summary>
+<details><summary>MEMOZ · 24h -86.3% · 20小时</summary>
 
-流动性 **4.27万** · 24h 成交 **270.64万**
+流动性 **3.90万** · 24h 成交 **270.85万**
 
-持币地址 **205** · 前十持仓 **19.2%** · 链接 **2**
+持币地址 **200** · 前十持仓 **18.7%** · 链接 **2**
 
 [核对合约 0x03951d…137777](https://bscscan.com/token/0x03951dd60cbe6e19658fd86a9edc8c3c0d137777)
 
