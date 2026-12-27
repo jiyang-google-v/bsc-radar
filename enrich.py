@@ -21,11 +21,31 @@ def peak(t,rows,now,step):
         top=end
     return dict(ath=value,athTime=top*step,athStep=step,athFull=len(highs)==end-start+1)
 
+def hour_volumes(t,rows,now):
+    step=3600000
+    start=int(t['launchTime'])//step
+    end=int(now*1000)//step
+    volumes={}
+    for bar in rows:
+        try:
+            hour=int(bar[5])//step
+            value=float(bar[4])
+            if start<=hour<=end and math.isfinite(value) and value>=0:
+                volumes[hour]=value
+        except (TypeError,ValueError,IndexError):
+            continue
+    if not volumes:return {}
+    top=max(volumes,key=volumes.get)
+    return dict(hourPeak=volumes[top],hourPeakAt=top*step,
+                hourLast=volumes.get(end-1),hourNow=volumes.get(end))
+
 def enrich(t,now,old):
     a=t['contractAddress']
     for interval,step in [('1h',3600000),('1d',86400000)]:
         try:
-            p=peak(t,get(K,interval=interval,limit=100,platform='bsc',address=a),now,step)
+            bars=get(K,interval=interval,limit=100,platform='bsc',address=a)
+            if interval=='1h':t.update(hour_volumes(t,bars,now))
+            p=peak(t,bars,now,step)
             if p.get('athFull') or p.get('ath',0)>t.get('ath',0):t.update(p)
             if t.get('athFull'):break
         except Exception as e:print('history',a,type(e).__name__)

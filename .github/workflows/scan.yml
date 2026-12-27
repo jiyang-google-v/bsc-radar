@@ -22,7 +22,7 @@ jobs:
           path: previous.json
           key: radar-history-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: radar-history-
-      - run: python3 radar.py
+      - run: GITHUB_STEP_SUMMARY="" python3 radar.py
       - run: timeout 130 python3 enrich.py || echo "Enrichment incomplete; keep base scan"
       - run: |
           if test -f previous.json; then
@@ -33,6 +33,8 @@ jobs:
           python3 feed.py
           python3 online.py
           python3 mobile.py
+          cp mobile.md report.md
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
           cp snapshot.json previous.json
       - uses: actions/upload-artifact@v4
         with:

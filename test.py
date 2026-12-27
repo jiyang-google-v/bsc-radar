@@ -19,3 +19,8 @@ assert peak(tok,bars,7200,unit)['ath']==8
 assert peak(tok,bars,7200,unit)['athFull']
 assert not peak(tok,bars[1:],7200,unit)['athFull']
 assert not peak(tok,[],7200,unit)
+
+from enrich import hour_volumes
+h=hour_volumes(tok,[[0,0,0,0,250000,unit,0],[0,0,0,0,249999,unit*2,0],[0,0,0,0,999999,unit*3,0]],7200)
+assert h['hourPeak']==250000 and h['hourLast']==250000 and h['hourNow']==249999
+assert hour_volumes(tok,[],7200)=={}
