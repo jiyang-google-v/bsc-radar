@@ -6,6 +6,7 @@ frames=[]
 for f in ('previous.json','snapshot.json'):
     if not Path(f).exists():continue
     d=json.loads(Path(f).read_text())
+    if f=='previous.json' and d.get('excludeLaunchMinutes')!=60:continue
     clean=[]
     for t in d['tokens']:
         row={k:t.get(k) for k in keys}

@@ -19,7 +19,7 @@ def net(t):
     if t.get('volume5mBuy') not in ('',None) and t.get('volume5mSell') not in ('',None):
         return float(t['volume5mBuy'])-float(t['volume5mSell'])
 stamp=datetime.fromtimestamp(d['timestamp'],timezone(timedelta(hours=8)))
-out=['# BSC Radar · 热门榜','[打开交互网页](https://jiyang-google-v.github.io/bsc-radar/) · 历史单小时成交额 ≥ 25 万美元（含当前小时）','',f'**{stamp:%m月%d日 %H:%M:%S}** 北京时间 · 手动刷新查看新一轮','',
+out=['# BSC Radar · 热门榜','[打开交互网页](https://jiyang-google-v.github.io/bsc-radar/) · 历史单小时成交额 ≥ 25 万美元（剔除与发币首 60 分钟重叠的小时线）','',f'**{stamp:%m月%d日 %H:%M:%S}** 北京时间 · 手动刷新查看新一轮','',
      f"入榜 **{len(rows)}**　严格 **{sum(r['links']>1 for r in rows.values())}**　新增 **{len(rows.keys()-prior.keys()) if prior is not None else '—'}**",'',
      '⭐ 严格版　🆕 较上轮新增　金额为人民币','',
      '|代币|市值|5分涨跌|5分净买入|','|:--|--:|--:|--:|']

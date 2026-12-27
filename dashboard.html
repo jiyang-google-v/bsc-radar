@@ -32,7 +32,7 @@ let frames=/*DATA*/,fx=6.68,filter=0,stars=new Set(),data,prev,all
 try{stars=new Set(JSON.parse(localStorage.getItem('bsc-stars')||'[]'))}catch{}
 const num=x=>x!=null&&x!==''&&Number.isFinite(+x),money=x=>!num(x)?'—':(fx===1?'$':'¥')+Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:2}).format(x*fx),pct=x=>num(x)?(x>0?'+':'')+(+x).toFixed(2)+'%':'—',tone=x=>x>0?'up':x<0?'down':'',date=t=>new Date(t*1000).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})
 function valid(d){return d.query.chainId==='56'&&d.query.rankType===10&&d.query.period===50&&num(d.timestamp)&&Array.isArray(d.rows)&&d.tokens.every(t=>/^0x[a-f0-9]{40}$/i.test(t.contractAddress)&&typeof t.symbol==='string'&&t.chainId==='56')}
-function parse(d){let m=new Map(d.rows.map(r=>[r.address.toLowerCase(),r]));return d.tokens.map(t=>{let a=t.contractAddress.toLowerCase(),r=m.get(a);let high=t.athFull===true&&+t.ath>0?+t.ath:null,dd=high&&num(t.price)?100*(1-t.price/high):null;return {...t,a,r,high,dd,nearHigh:dd==null?null:-dd,net:num(t.volume5mBuy)&&num(t.volume5mSell)?t.volume5mBuy-t.volume5mSell:null}}).filter(t=>['严格','仅单链接'].includes(t.r?.result))}
+function parse(d){let m=new Map(d.rows.map(r=>[r.address.toLowerCase(),r]));return d.tokens.map(t=>{let a=t.contractAddress.toLowerCase(),r=m.get(a);let high=t.athFull===true&&+t.ath>0?+t.ath:null,dd=high&&num(t.price)?100*(1-t.price/high):null;return {...t,...(d.excludeLaunchMinutes===60?{}:{hourPeak:null,hourPeakAt:null}),a,r,high,dd,nearHigh:dd==null?null:-dd,net:num(t.volume5mBuy)&&num(t.volume5mSell)?t.volume5mBuy-t.volume5mSell:null}}).filter(t=>['严格','仅单链接'].includes(t.r?.result))}
 function spark(t){
 let p=[];try{p=Object.entries(JSON.parse(t.chart24h).p).filter(([k,v])=>+k<=data.timestamp*1000&&+v>0).map(x=>+x[1])}catch{}
 if(p.length<2)return '—'
@@ -47,7 +47,7 @@ prev=new Map(last.filter(t=>qualified(t,key)).map(t=>[t.a,t]))
 let comparable=frames.length>1&&(!last.length||last.some(t=>num(t[key])))
 let missing=base.filter(t=>!num(t[key])).length
 all=base.filter(t=>qualified(t,key))
-$('volumeInfo').textContent=all.length+' / '+base.length+' 枚达标 · '+(key==='hourPeak'?'自上线起按整点 K 线，含当前小时':'按所选时段统计')+' · 固定美元'+(missing?' · '+missing+' 枚缺数据已排除':'')
+$('volumeInfo').textContent=all.length+' / '+base.length+' 枚达标 · '+(key==='hourPeak'?'排除与发币首 60 分钟重叠的小时线，含当前小时':'按所选时段统计')+' · 固定美元'+(missing?' · '+missing+' 枚缺数据已排除':'')
 all.forEach(t=>{t.fresh=comparable&&!prev.has(t.a);t.selectedVolume=+t[key]});data.hasPrior=comparable
 $('stamp').textContent='快照 · '+date(data.timestamp)+' 北京时间'
 draw()}
@@ -86,7 +86,7 @@ $('list').innerHTML=a.map(t=>`<div class="row" tabindex="0" data-a="${t.a}"><div
 function show(title,html){$('body').innerHTML='<h2>'+esc(title)+'</h2>'+html;$('modal').showModal();$('modal').scrollTop=0}
 function detail(t){
 let old=prev.get(t.a),diff=(k,fn)=>old&&num(t[k])&&num(old[k])?fn(t[k]-old[k]):'—'
-show(t.symbol,`<div class="detail"><div><small>历史单小时最高成交额</small><i>${usdVol(t.hourPeak)}</i><small>${t.hourPeakAt?date(t.hourPeakAt/1000)+' 北京时间起':''}</small></div><div><small>最近 60 分钟</small>${usdVol(t.volume1h)}</div><div><small>上一完整小时</small>${usdVol(t.hourLast)}</div><div><small>当前小时累计</small>${usdVol(t.hourNow)}</div><div><small>历史最高价 · ATH</small><i>${price(t.high)}</i></div><div><small>距高点回撤</small>${t.dd==null?'—':t.dd.toFixed(2)+'%'}</div></div>
+show(t.symbol,`<div class="detail"><div><small>剔除首 60 分钟后 · 单小时最高</small><i>${usdVol(t.hourPeak)}</i><small>${t.hourPeakAt?date(t.hourPeakAt/1000)+' 北京时间起':''}</small></div><div><small>最近 60 分钟</small>${usdVol(t.volume1h)}</div><div><small>上一完整小时</small>${usdVol(t.hourLast)}</div><div><small>当前小时累计</small>${usdVol(t.hourNow)}</div><div><small>历史最高价 · ATH</small><i>${price(t.high)}</i></div><div><small>距高点回撤</small>${t.dd==null?'—':t.dd.toFixed(2)+'%'}</div></div>
 <small>${t.high?'最高价所在'+(t.athStep===3600000?'小时':'日')+'线起点 · '+date(t.athTime/1000)+' 北京时间':'历史覆盖不足，暂不计算 ATH'} </small>
 ${sources(t)}<br><div class="muted">24h 价格走势 · 可用采样点</div>${spark(t)}
 <div class="detail">${[['当前价格',(fx===1?'$':'¥')+(t.price*fx).toPrecision(6)],['市值变化 · 较上轮',diff('marketCap',money)],['5m 买入 / 卖出',money(t.volume5mBuy)+' / '+money(t.volume5mSell)],['5m 净买入',money(t.net)],['5m 成交额 / 前55分钟均值',+t.volume1h>+t.volume5m?(11*t.volume5m/(t.volume1h-t.volume5m)).toFixed(2)+' 倍':'—'],['1h 涨跌',pct(t.percentChange1h)],['流动性',money(t.liquidity)],['流动性变化 · 较上轮',diff('liquidity',money)],['持币地址 / 变化',+t.holders+' / '+diff('holders',Number)],['前十持仓',(+t.holdersTop10Percent).toFixed(2)+'%'],['币安持有者近似值',+t.kycHolders],['链接数（含网站）',+t.r.links],['24h 成交额',money(t.volume24h)],['24h 交易笔数',+t.count24h]].map(([k,v])=>'<div><small>'+k+'</small>'+v+'</div>').join('')}</div>
@@ -98,7 +98,7 @@ $('list').onkeydown=e=>{if(e.key==='Enter'&&e.target.dataset.a)e.target.click()}
 document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=+b.dataset.f;draw()})
 $('search').oninput=$('sort').onchange=draw
 $('currency').onclick=()=>{fx=fx===1?6.68:1;$('currency').textContent=fx===1?'$ USD':'¥ CNY';draw()}
-$('rules').onclick=()=>{let q=data.query,capLabel=x=>fx===1?money(x):"¥"+Math.round(x*fx).toLocaleString("en-US");show('原始筛选条件',`<p>BSC · 热门榜 · 24 小时</p><p>币龄 ${+q.launchTimeMin}–${+q.launchTimeMax} 分钟<br>市值 ${capLabel(q.marketCapMin)}–${capLabel(q.marketCapMax)}<br>流动性 ≥ ${money(q.liquidityMin)}<br>1 小时成交额 ≥ 250,000 美元（时段见首页）<br>24h 成交额 ≥ ${money(q.volumeMin)}，笔数不限<br>持币地址 ${+q.holdersMin}–${+q.holdersMax}<br>币安持币人数 ≥ ${+q.kycHoldersMin}（KYC 近似）<br>前十持仓 ≤ ${+q.holdersTop10PercentMax}%</p><p>隐藏 Alpha、可冻结和可铸造代币。全部视图要求至少一个链接，严格版要求两个或更多不同链接，网站也计入。</p><p class="muted">固定换算 1 USD ≈ 6.68 CNY。新增指上轮未出现，可能是重新入榜。上轮时间：${frames.length>1?date(frames.at(-2).timestamp):'暂无'}。</p>`)}
+$('rules').onclick=()=>{let q=data.query,capLabel=x=>fx===1?money(x):"¥"+Math.round(x*fx).toLocaleString("en-US");show('原始筛选条件',`<p>BSC · 热门榜 · 24 小时</p><p>币龄 ${+q.launchTimeMin}–${+q.launchTimeMax} 分钟<br>市值 ${capLabel(q.marketCapMin)}–${capLabel(q.marketCapMax)}<br>流动性 ≥ ${money(q.liquidityMin)}<br>1 小时成交额 ≥ 250,000 美元（历史峰值排除与发币首 60 分钟重叠的小时线）<br>24h 成交额 ≥ ${money(q.volumeMin)}，笔数不限<br>持币地址 ${+q.holdersMin}–${+q.holdersMax}<br>币安持币人数 ≥ ${+q.kycHoldersMin}（KYC 近似）<br>前十持仓 ≤ ${+q.holdersTop10PercentMax}%</p><p>隐藏 Alpha、可冻结和可铸造代币。全部视图要求至少一个链接，严格版要求两个或更多不同链接，网站也计入。</p><p class="muted">固定换算 1 USD ≈ 6.68 CNY。新增指上轮未出现，可能是重新入榜。上轮时间：${frames.length>1?date(frames.at(-2).timestamp):'暂无'}。</p>`)}
 $('load').onclick=()=>$('file').click()
 $('file').onchange=async e=>{try{let a=await Promise.all([...e.target.files].map(async f=>JSON.parse(await f.text())));if(!a.length||!a.every(valid))throw Error();a.forEach(parse);frames=[...new Map(a.map(d=>[d.timestamp,d])).values()];filter=0;$('search').value='';init()}catch{alert('请选择扫描程序生成的 snapshot.json，可多选两轮进行比较。')}e.target.value=''}
 init()

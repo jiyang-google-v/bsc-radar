@@ -25,7 +25,14 @@ assert not peak(tok,[],7200,unit)
 
 from enrich import hour_volumes
 h=hour_volumes(tok,[[0,0,0,0,250000,unit,0],[0,0,0,0,249999,unit*2,0],[0,0,0,0,999999,unit*3,0]],7200)
-assert h['hourPeak']==250000 and h['hourLast']==250000 and h['hourNow']==249999
+assert h['hourPeak']==249999 and h['hourLast'] is None and h['hourNow']==249999
+def candle(i,amount):return [0,0,0,0,amount,i*unit,0]
+seq=[candle(1,900000),candle(2,500000),candle(3,250000),candle(4,200000)]
+assert hour_volumes(tok,seq,14400)['hourPeak']==500000
+late=dict(launchTime=unit+1200000)
+assert hour_volumes(late,seq[:2],10800)=={}
+h=hour_volumes(late,seq,14400)
+assert (h['hourPeak'],h['hourPeakAt'],h['hourLast'],h['hourNow'])==(250000,3*unit,250000,200000)
 assert hour_volumes(tok,[],7200)=={}
 for cny,ok in [(10019.99,False),(10020,True),(150000,True),(200000,True),(200000.01,False)]:
     assert (classify(dict(t,marketCap=cny/FX),d['timestamp'])['result']=='仅单链接')==ok

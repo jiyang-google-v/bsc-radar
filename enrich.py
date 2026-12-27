@@ -23,8 +23,9 @@ def peak(t,rows,now,step):
 
 def hour_volumes(t,rows,now):
     step=3600000
-    start=int(t['launchTime'])//step
     end=int(now*1000)//step
+    # A whole candle qualifies only if it opens at least 60 minutes after launch.
+    start=(int(t['launchTime'])+2*step-1)//step
     volumes={}
     for bar in rows:
         try:
@@ -60,6 +61,7 @@ def enrich(t,now,old):
 if __name__=='__main__':
     path=Path('snapshot.json')
     d=json.loads(path.read_text())
+    d['excludeLaunchMinutes']=60
     prev=Path('previous.json')
     old={t['contractAddress']:t for t in json.loads(prev.read_text())['tokens']} if prev.exists() else {}
     with ThreadPoolExecutor(5) as pool:
