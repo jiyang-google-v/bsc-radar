@@ -1,1 +1,13 @@
-# bsc-radar
+# BSC 热门榜只读扫描
+本项目公开运行，推送到 main 会触发首轮扫描。在 Actions → BSC Radar → Run workflow 手动首跑，打开 Summary 查看报告，Artifacts 下载原始数据（保存两天）。每小时第 02、07、12 … 57 分钟触发，可能延迟。无需密钥，无交易和推送。先在本地运行也可以，在项目目录执行 python3 test.py 和 python3 radar.py（Python 3.11+、curl）。接口错误会导致任务失败，不能当成零结果。
+
+## 复核
+examples/report.md 是实际采集，examples/snapshot.json 可离线回放。examples/diagnostic.json 仅诊断，单独提高到 20000 美元后截图 9 个名称均出现，定时扫描不使用此设置。reference.json 是 15:29 首屏名称及人民币市值，可替换，同名不能确认同一合约。修改策略或基准后应更新对应回放和测试。
+
+strategy.json 用截图推算汇率 6.68 将人民币换成美元。币龄按分钟传并按 launchTime 时间戳本地复核。币安持币人数以 kycHolders 近似。审计依赖服务端 auditFilter [1,2]，隐藏 Alpha 使用 tagFilter [0]。不额外限制交易笔数。BSC 热门列表没有明确外盘迁移标记，未独立验证迁移。socials [0] 表示至少一个，严格版再按链接去重，大于一个才入选，网站也计入，无法确认独立账号。APP 缓存、汇率、排名刷新及分页变化均可能造成差异。每次独立快照，不自动跟踪落榜币。
+
+接口参考 https://github.com/binance/binance-skills-hub/blob/main/skills/binance-web3/crypto-market-rank/references/cli.md
+
+## 看盘页面
+请从最近成功的运行下载 index.html。每次 Actions 运行生成独立 index.html，下载最新运行的 Artifacts 解压打开即可。缓存可用时比较最近两轮，首次或缓存缺失时只显示本轮。静态预览与 GitHub 不会自动同步。可在页面一次选择两份 snapshot.json，按采集时间比较，导入不上传。自选按合约保存在当前浏览器，离榜时不显示。
+本地执行 python3 radar.py 后执行 python3 build.py 生成页面，也可以 python3 build.py examples/snapshot.json snapshot.json。dashboard.html 是模板。净买入按交易方向汇总，非真实新增资金。新入榜含重返榜单，非新发行。
