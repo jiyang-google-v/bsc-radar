@@ -14,3 +14,4 @@ strategy.json 用截图推算汇率 6.68 将人民币换成美元。币龄按分
 
 ## 在线更新
 每轮成功后仅将面板使用的字段写入独立 radar-data 分支 latest.json。Actions 的 contents: write 用于发布数据，不会改写 main。在线版每五分钟读取该文件，有缓存和调度延迟，以采集时间为准。手动导入会暂停在线更新，刷新页面恢复。下载的 HTML 保持离线快照模式。
+online.html 为联网版，index.html 为离线报告。

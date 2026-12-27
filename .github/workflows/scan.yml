@@ -30,12 +30,14 @@ jobs:
             python3 build.py snapshot.json
           fi
           python3 feed.py
+          python3 online.py
           cp snapshot.json previous.json
       - uses: actions/upload-artifact@v4
         with:
           name: bsc-${{ github.run_id }}
           path: |
             index.html
+            online.html
             report.md
             snapshot.json
           retention-days: 2
