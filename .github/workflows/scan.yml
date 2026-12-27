@@ -6,7 +6,7 @@ on:
   schedule:
     - cron: '2-59/5 * * * *'
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: bsc-radar
   cancel-in-progress: false
@@ -29,6 +29,7 @@ jobs:
           else
             python3 build.py snapshot.json
           fi
+          python3 feed.py
           cp snapshot.json previous.json
       - uses: actions/upload-artifact@v4
         with:
@@ -38,3 +39,16 @@ jobs:
             report.md
             snapshot.json
           retention-days: 2
+      - name: Publish dashboard feed
+        run: |
+          set -eu
+          ref=refs/heads/radar-data
+          parent=()
+          if git ls-remote --exit-code origin "$ref" >/dev/null; then
+            git fetch --depth=1 origin "$ref"
+            parent=(-p "$(git rev-parse FETCH_HEAD)")
+          fi
+          blob=$(git hash-object -w latest.json)
+          tree=$(printf '100644 blob %s\tlatest.json\n' "$blob" | git mktree)
+          commit=$(git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit-tree "$tree" "${parent[@]}" -m "Update BSC snapshot $GITHUB_RUN_ID")
+          git push origin "$commit:$ref"

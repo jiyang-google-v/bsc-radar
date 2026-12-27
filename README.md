@@ -11,3 +11,6 @@ strategy.json 用截图推算汇率 6.68 将人民币换成美元。币龄按分
 ## 看盘页面
 请从最近成功的运行下载 index.html。每次 Actions 运行生成独立 index.html，下载最新运行的 Artifacts 解压打开即可。缓存可用时比较最近两轮，首次或缓存缺失时只显示本轮。静态预览与 GitHub 不会自动同步。可在页面一次选择两份 snapshot.json，按采集时间比较，导入不上传。自选按合约保存在当前浏览器，离榜时不显示。
 本地执行 python3 radar.py 后执行 python3 build.py 生成页面，也可以 python3 build.py examples/snapshot.json snapshot.json。dashboard.html 是模板。净买入按交易方向汇总，非真实新增资金。新入榜含重返榜单，非新发行。
+
+## 在线更新
+每轮成功后仅将面板使用的字段写入独立 radar-data 分支 latest.json。Actions 的 contents: write 用于发布数据，不会改写 main。在线版每五分钟读取该文件，有缓存和调度延迟，以采集时间为准。手动导入会暂停在线更新，刷新页面恢复。下载的 HTML 保持离线快照模式。
