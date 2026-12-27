@@ -1,7 +1,7 @@
 {
  "rankType":10, "chainId":"56", "period":50, "sortBy":40, "orderAsc":false,
  "launchTimeMin":240, "launchTimeMax":4000,
- "marketCapMin":1500, "marketCapMax":15000,
+ "marketCapMin":1500, "marketCapMax":29940.119760479043,
  "volumeMin":10000, "liquidityMin":5000,
  "holdersMin":100, "holdersMax":3000,
  "holdersTop10PercentMax":50, "kycHoldersMin":1,
