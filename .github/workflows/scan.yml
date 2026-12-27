@@ -25,17 +25,7 @@ jobs:
       - run: GITHUB_STEP_SUMMARY="" python3 radar.py
       - run: timeout 130 python3 enrich.py || echo "Enrichment incomplete; keep base scan"
       - run: |
-          if test -f previous.json; then
-            python3 build.py previous.json snapshot.json
-          else
-            python3 build.py snapshot.json
-          fi
           python3 feed.py
-          python3 online.py
-          python3 mobile.py
-          cp mobile.md report.md
-          cat report.md >> "$GITHUB_STEP_SUMMARY"
-          cp snapshot.json previous.json
       - name: Restore ledger or replay radar-data on first run
         run: |
           set -eu
@@ -47,6 +37,16 @@ jobs:
             git fetch --depth=5000 origin refs/heads/radar-data
           fi
           python3 history.py FETCH_HEAD
+          if test -f previous.json; then
+            python3 build.py previous.json snapshot.json
+          else
+            python3 build.py snapshot.json
+          fi
+          python3 online.py
+          python3 mobile.py
+          cp mobile.md report.md
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          cp snapshot.json previous.json
       - uses: actions/upload-artifact@v4
         with:
           name: bsc-${{ github.run_id }}

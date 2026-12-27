@@ -2,7 +2,7 @@
 import json,math,re,subprocess,sys
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
-from enrich import get,K
+from enrich import get,K,N
 
 STEP=900
 WINDOW=48*3600
@@ -70,6 +70,19 @@ def refresh(item,now):
     a,records=item
     need=[r for r in records if now-r['first']<WINDOW+86400 or not r.get('attempted')]
     if not need:return
+    for key in ('links','narrative'):
+        value=next((r[key] for r in records if r.get(key)),None)
+        if not value and not all(r.get('metaTried') for r in records):
+            try:
+                if key=='links':
+                    value=get('https://web3.binance.com/bapi/defi/v1/public/wallet-direct/buw/wallet/dex/market/token/meta/info/ai',chainId='56',contractAddress=a)['links']
+                else:
+                    text=get(N,chainId='56',contractAddress=a)['text']
+                    value=(text.get('cn') or text.get('en') or '')[:800]
+            except Exception:pass
+        for r in records:
+            if value and not r.get(key):r[key]=value
+    for r in records:r['metaTried']=True
     bars=[]
     try:
         until=min(now,math.ceil(max(r['first'] for r in need)/STEP)*STEP+WINDOW)
