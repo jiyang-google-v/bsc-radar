@@ -23,6 +23,7 @@ jobs:
           key: radar-history-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: radar-history-
       - run: python3 radar.py
+      - run: timeout 130 python3 enrich.py || echo "Enrichment incomplete; keep base scan"
       - run: |
           if test -f previous.json; then
             python3 build.py previous.json snapshot.json

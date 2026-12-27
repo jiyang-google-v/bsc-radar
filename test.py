@@ -10,3 +10,12 @@ for key,limit in [('marketCap',15000),('holders',3000),('holdersTop10Percent',50
     assert classify(dict(t,**{key:limit+1}),d['timestamp'])['result'].startswith('排除')
 assert classify(dict(t,kycHolders='0'),d['timestamp'])['result'].startswith('排除')
 print('OK')
+
+from enrich import peak
+unit=3600000
+tok=dict(launchTime=unit,price='1')
+bars=[[1,8,1,1,0,unit,1],[1,3,1,1,0,2*unit,1]]
+assert peak(tok,bars,7200,unit)['ath']==8
+assert peak(tok,bars,7200,unit)['athFull']
+assert not peak(tok,bars[1:],7200,unit)['athFull']
+assert not peak(tok,[],7200,unit)
