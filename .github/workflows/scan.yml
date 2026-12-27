@@ -16,7 +16,7 @@ jobs:
     timeout-minutes: 4
     steps:
       - uses: actions/checkout@v4
-      - run: python3 test.py
+      - run: python3 test.py && python3 test_history.py
       - uses: actions/cache@v4
         with:
           path: previous.json
@@ -36,6 +36,17 @@ jobs:
           cp mobile.md report.md
           cat report.md >> "$GITHUB_STEP_SUMMARY"
           cp snapshot.json previous.json
+      - name: Restore ledger or replay radar-data on first run
+        run: |
+          set -eu
+          git fetch --depth=1 origin refs/heads/radar-data
+          git rev-parse FETCH_HEAD > .data-parent
+          if git cat-file -e FETCH_HEAD:history.json; then
+            git show FETCH_HEAD:history.json > history.json
+          else
+            git fetch --depth=5000 origin refs/heads/radar-data
+          fi
+          python3 history.py FETCH_HEAD
       - uses: actions/upload-artifact@v4
         with:
           name: bsc-${{ github.run_id }}
@@ -43,19 +54,17 @@ jobs:
             index.html
             online.html
             report.md
+            history.json
             snapshot.json
           retention-days: 2
       - name: Publish dashboard feed
         run: |
           set -eu
           ref=refs/heads/radar-data
-          parent=()
-          if git ls-remote --exit-code origin "$ref" >/dev/null; then
-            git fetch --depth=1 origin "$ref"
-            parent=(-p "$(git rev-parse FETCH_HEAD)")
-          fi
+          parent=(-p "$(cat .data-parent)")
+          ledger=$(git hash-object -w history.json)
           blob=$(git hash-object -w latest.json)
           mobile=$(git hash-object -w mobile.md)
-          tree=$(printf '100644 blob %s\tREADME.md\n100644 blob %s\tlatest.json\n' "$mobile" "$blob" | git mktree)
+          tree=$(printf '100644 blob %s\tREADME.md\n100644 blob %s\thistory.json\n100644 blob %s\tlatest.json\n' "$mobile" "$ledger" "$blob" | git mktree)
           commit=$(git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit-tree "$tree" "${parent[@]}" -m "Update BSC snapshot $GITHUB_RUN_ID")
           git push origin "$commit:$ref"
