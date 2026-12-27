@@ -1,3 +1,5 @@
+[打开交互看盘网页](https://raw.githack.com/jiyang-google-v/bsc-radar/gh-pages/index.html) · 每 5 分钟检查行情，网页由 gh-pages 分支提供。
+
 [打开手机行情榜](https://github.com/jiyang-google-v/bsc-radar/blob/radar-data/README.md)
 
 # BSC 热门榜只读扫描
