@@ -3,7 +3,7 @@
 [打开手机行情榜](https://github.com/jiyang-google-v/bsc-radar/blob/radar-data/README.md)
 
 # BSC 热门榜只读扫描
-本项目公开运行，推送到 main 会触发首轮扫描。在 Actions → BSC Radar → Run workflow 手动首跑，打开 Summary 查看报告，Artifacts 下载原始数据（保存两天）。每小时第 03、08、13 … 58 分钟触发，可能延迟。无需密钥，无交易和推送。先在本地运行也可以，在项目目录执行 python3 test.py 和 python3 radar.py（Python 3.11+、curl）。接口错误会导致任务失败，不能当成零结果。
+本项目公开运行，推送到 main 会触发首轮扫描。在 Actions → BSC Radar → Run workflow 手动首跑，打开 Summary 查看报告，Artifacts 下载原始数据（保存两天）。每小时第 03、18、33、48 分钟触发，可能延迟。无需密钥，无交易和推送。先在本地运行也可以，在项目目录执行 python3 test.py 和 python3 radar.py（Python 3.11+、curl）。接口错误会导致任务失败，不能当成零结果。
 
 ## 复核
 examples/report.md 是实际采集，examples/snapshot.json 可离线回放。examples/diagnostic.json 仅诊断，单独提高到 20000 美元后截图 9 个名称均出现，定时扫描不使用此设置。reference.json 是 15:29 首屏名称及人民币市值，可替换，同名不能确认同一合约。修改策略或基准后应更新对应回放和测试。
@@ -30,4 +30,4 @@ online.html 为联网版，index.html 为离线报告。
 radar-data 分支持久化 history.json。首次运行回放已有 latest.json 的各版历史，此后只处理新快照。每个版本按合约去重，首次入选按首次记录的采集时间计，非实际首次触发时间。仅按默认策略入册，临时网页筛选不影响历史。历史媒体和叙事有时来自后续资料补全。离榜后继续查询 15 分钟收盘价至 48 小时，另留 24 小时重试缺口。按北京时间展示。最高收益和最大回撤采用已观测收盘价序列；到期取下一 15 分钟整点，缺失留空。缺少完整序列的合约不计入倍数率。快照不连续可能漏掉入选、离榜及交投事件。
 
 ## 同步与调度
-每轮从 radar-data 读取上一轮和完整历史，不依赖 Actions 缓存。采集或整体增强超时则任务失败，保留最后成功的数据；数据与历史同一提交发布为 radar.json，同时保留 latest.json、history.json 和手机报告。网页尝试同域快照及 GitHub 数据源，必要时使用旧接口或 GitHub API，拒绝旧版本覆盖。手动刷新/回到前台可重新检查。GitHub cron 每小时第 03、08、13 … 58 分钟请求调度，并非实时 SLA；GitHub 可能延迟或跳过任务。Actions 页面仍可手动运行。公开只读，无交易。
+每轮从 radar-data 读取上一轮和完整历史，不依赖 Actions 缓存。采集或整体增强超时则任务失败，保留最后成功的数据；数据与历史同一提交发布为 radar.json，同时保留 latest.json、history.json 和手机报告。网页尝试同域快照及 GitHub 数据源，必要时使用旧接口或 GitHub API，拒绝旧版本覆盖。手动刷新/回到前台可重新检查。GitHub cron 每小时第 03、18、33、48 分钟请求调度，并非实时 SLA；GitHub 可能延迟或跳过任务。Actions 页面仍可手动运行。公开只读，无交易。
