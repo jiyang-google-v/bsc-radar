@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const script=fs.readFileSync('sync.js','utf8').split("$('refresh').onclick")[0];
+const f=timestamp=>({timestamp,query:{chainId:'56'},rows:[],tokens:[]});
+const b=timestamp=>({frames:[f(timestamp)],history:{asof:timestamp,groups:{v4:{records:{}}}}});
+const ctx=vm.createContext({frames:[f(5)],book:b(5).history,valid:x=>x.query.chainId==='56',num:Number.isFinite,Date,b});
+vm.runInContext(script,ctx);
+assert.equal(vm.runInContext('validBundle(b(5))',ctx),true);
+assert.equal(vm.runInContext('validBundle({...b(5),history:b(4).history})',ctx),false);
+assert.equal(vm.runInContext("newest([{status:'fulfilled',value:{source:'cache',bundle:b(4)}},{status:'fulfilled',value:{source:'fresh',bundle:b(8)}},{status:'rejected'}]).source",ctx),'fresh');
+console.log('Sync OK');
